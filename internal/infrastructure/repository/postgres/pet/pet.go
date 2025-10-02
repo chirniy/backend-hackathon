@@ -96,5 +96,27 @@ func (r *PetRepo) UpdateXP(ctx context.Context, xp int, userID int) error {
 	if err != nil {
 		return err
 	}
+
+	builderAge := r.builder.
+		Update("pets").
+		Set("age", sq.Expr(`
+			CASE 
+				WHEN exp >= 150 THEN 3
+				WHEN exp >= 100 THEN 2
+				ELSE 1
+			END`)).
+		Set("updated_at", sq.Expr("NOW()")).
+		Where(sq.Eq{"user_id": userID})
+
+	sqlAge, argsAge, err := builderAge.ToSql()
+	if err != nil {
+		return err
+	}
+
+	_, err = r.db.ExecContext(ctx, sqlAge, argsAge...)
+	if err != nil {
+		return err
+	}
+
 	return err
 }
