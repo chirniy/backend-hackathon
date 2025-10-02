@@ -16,13 +16,13 @@ type GetPrizesResp struct {
 }
 
 type SectionWithItemsResp struct {
-	ID    int             	`json:"id"`
+	ID    int               `json:"id"`
 	Title string            `json:"title"`
 	Items []SectionItemResp `json:"items"`
 }
 
 type QuizResp struct {
-	ID            int    	`json:"id"`
+	ID            int      `json:"id"`
 	Title         string   `json:"title"`
 	Content       string   `json:"content"`
 	Options       []string `json:"options"`
@@ -41,8 +41,8 @@ type TaskResp struct {
 }
 
 type SectionItemResp struct {
-	SectionID int64  `json:"sectionID"`
+	SectionID int    `json:"sectionID"`
 	IsTest    bool   `json:"isTest"`
 	Title     string `json:"title"`
-	ItemID    int64  `json:"itemID"`
+	ItemID    int    `json:"itemID"`
 }
