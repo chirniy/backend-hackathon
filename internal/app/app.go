@@ -1,6 +1,12 @@
 package app
 
 import (
+	_ "black-pearl/backend-hackathon/docs"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
+)
+
+import (
 	"black-pearl/backend-hackathon/internal/config"
 	"black-pearl/backend-hackathon/internal/handler"
 	"black-pearl/backend-hackathon/internal/infrastructure/db"
@@ -22,6 +28,11 @@ type App struct {
 	engine *gin.Engine
 }
 
+// @title Backend Hackathon API
+// @version 1.0
+// @description API сервиса
+// @host localhost:8080
+// @BasePath /
 func NewApp() *App {
 	logger.InitLogger()
 	defer logger.Log.Sync()
@@ -76,6 +87,7 @@ func NewApp() *App {
 
 	logger.Log.Infow("initialized handlers", "stage", "handlers")
 	quizHandler.Register(r)
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	return &App{
 		engine: r,
 	}

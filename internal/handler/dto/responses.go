@@ -2,7 +2,6 @@ package dto
 
 import (
 	"black-pearl/backend-hackathon/internal/domain/prize/entity"
-	sectionItemsEntity "black-pearl/backend-hackathon/internal/domain/sectionItems/entity"
 )
 
 type GetPetResp struct {
@@ -17,13 +16,13 @@ type GetPrizesResp struct {
 }
 
 type SectionWithItemsResp struct {
-	ID    int                              `json:"id"`
-	Title string                           `json:"title"`
-	Items []sectionItemsEntity.SectionItem `json:"items"`
+	ID    int             	`json:"id"`
+	Title string            `json:"title"`
+	Items []SectionItemResp `json:"items"`
 }
 
 type QuizResp struct {
-	ID            int      `json:"id"`
+	ID            int    	`json:"id"`
 	Title         string   `json:"title"`
 	Content       string   `json:"content"`
 	Options       []string `json:"options"`
@@ -34,4 +33,16 @@ type TheoryResp struct {
 	ID      int    `json:"id"`
 	Title   string `json:"title"`
 	Content string `json:"content"`
+}
+
+type TaskResp struct {
+	ID    int    `json:"ID"`
+	Title string `json:"Title"`
+}
+
+type SectionItemResp struct {
+	SectionID int64  `json:"sectionID"`
+	IsTest    bool   `json:"isTest"`
+	Title     string `json:"title"`
+	ItemID    int64  `json:"itemID"`
 }

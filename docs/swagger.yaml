@@ -1,4 +1,514 @@
+basePath: /
+definitions:
+  dto.GetPetResp:
+    properties:
+      age:
+        type: integer
+      exp:
+        type: integer
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+  dto.GetPrizesResp:
+    properties:
+      prizes:
+        items:
+          $ref: '#/definitions/entity.Prize'
+        type: array
+    type: object
+  dto.NewSectionItemReq:
+    properties:
+      isTest:
+        type: boolean
+      itemId:
+        type: integer
+      sectionId:
+        type: integer
+      title:
+        type: string
+    type: object
+  dto.NewSectionReq:
+    properties:
+      title:
+        type: string
+    type: object
+  dto.NewTheoryReq:
+    properties:
+      content:
+        type: string
+      id:
+        type: integer
+      title:
+        type: string
+    type: object
+  dto.QuizResp:
+    properties:
+      content:
+        type: string
+      correctAnswer:
+        type: string
+      id:
+        type: integer
+      options:
+        items:
+          type: string
+        type: array
+      title:
+        type: string
+    type: object
+  dto.SectionItemResp:
+    properties:
+      isTest:
+        type: boolean
+      itemID:
+        type: integer
+      sectionID:
+        type: integer
+      title:
+        type: string
+    type: object
+  dto.SectionWithItemsResp:
+    properties:
+      id:
+        type: integer
+      items:
+        items:
+          $ref: '#/definitions/dto.SectionItemResp'
+        type: array
+      title:
+        type: string
+    type: object
+  dto.SendXPReq:
+    properties:
+      exp:
+        type: integer
+      userID:
+        type: integer
+    type: object
+  dto.SetPetNameReq:
+    properties:
+      name:
+        type: string
+      userID:
+        type: integer
+    type: object
+  dto.TaskResp:
+    properties:
+      ID:
+        type: integer
+      Title:
+        type: string
+    type: object
+  dto.TheoryResp:
+    properties:
+      content:
+        type: string
+      id:
+        type: integer
+      title:
+        type: string
+    type: object
+  entity.Prize:
+    properties:
+      description:
+        type: string
+      title:
+        type: string
+      type:
+        type: string
+    type: object
+host: localhost:8080
 info:
   contact: {}
-paths: {}
+  description: API сервиса
+  title: Backend Hackathon API
+  version: "1.0"
+paths:
+  /pet/{id}:
+    get:
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.GetPetResp'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить питомца пользователя
+      tags:
+      - pet
+  /pet/name:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Set Pet Name
+        in: body
+        name: name
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SetPetNameReq'
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Переименовать питомца
+      tags:
+      - pet
+  /pet/xp:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: XP request
+        in: body
+        name: xp
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SendXPReq'
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Добавить XP питомцу
+      tags:
+      - pet
+  /prizes/{id}/available:
+    post:
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.GetPrizesResp'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Доступные призы
+      tags:
+      - prizes
+  /prizes/{id}/my:
+    get:
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.GetPrizesResp'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить призы пользователя
+      tags:
+      - prizes
+  /quiz/{id}:
+    get:
+      description: Возвращает квиз по ID
+      parameters:
+      - description: Quiz ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.QuizResp'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить квиз
+      tags:
+      - quiz
+  /sections:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.SectionWithItemsResp'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Секции с айтемами
+      tags:
+      - sections
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: New Section
+        in: body
+        name: section
+        required: true
+        schema:
+          $ref: '#/definitions/dto.NewSectionReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.SectionWithItemsResp'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Создать секцию
+      tags:
+      - sections
+  /sections/{id}/items:
+    get:
+      parameters:
+      - description: Section ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.SectionItemResp'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Айтемы секции
+      tags:
+      - section_items
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Section ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: New Item
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/dto.NewSectionItemReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.SectionItemResp'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Создать айтем в секции
+      tags:
+      - section_items
+  /tasks/daily:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.TaskResp'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Ежедневные задания
+      tags:
+      - tasks
+  /theory:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: New Theory
+        in: body
+        name: theory
+        required: true
+        schema:
+          $ref: '#/definitions/dto.NewTheoryReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.TheoryResp'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Создать теорию
+      tags:
+      - theory
+  /theory/{id}:
+    get:
+      parameters:
+      - description: Theory ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TheoryResp'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить теорию
+      tags:
+      - theory
 swagger: "2.0"
