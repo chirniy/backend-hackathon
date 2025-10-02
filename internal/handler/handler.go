@@ -106,6 +106,15 @@ func (h *Handler) Register(r *gin.Engine) {
 	r.GET("/tasks/daily", h.GetDailyTasks)
 }
 
+// GetPet godoc
+// @Summary Получить питомца пользователя
+// @Tags pet
+// @Param id path int true "User ID"
+// @Success 200 {object} dto.GetPetResp
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /pet/{id} [get]
 func (h *Handler) GetPet(c *gin.Context) {
 	userIDStr := c.Param("id")
 	userID, err := strconv.Atoi(userIDStr)
@@ -138,6 +147,15 @@ func (h *Handler) GetPet(c *gin.Context) {
 	c.JSON(http.StatusOK, resp)
 }
 
+// PostName godoc
+// @Summary Переименовать питомца
+// @Tags pet
+// @Accept json
+// @Param name body dto.SetPetNameReq true "Set Pet Name"
+// @Success 200
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /pet/name [post]
 func (h *Handler) PostName(c *gin.Context) {
 	var req dto.SetPetNameReq
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -157,6 +175,12 @@ func (h *Handler) PostName(c *gin.Context) {
 
 // ------------------- SECTIONS -------------------
 
+// GetSectionsWithItems godoc
+// @Summary Секции с айтемами
+// @Tags sections
+// @Success 200 {array} dto.SectionWithItemsResp
+// @Failure 500 {object} map[string]string
+// @Router /sections [get]
 func (h *Handler) GetSectionsWithItems(c *gin.Context) {
 	ctx := c.Request.Context()
 
@@ -173,20 +197,39 @@ func (h *Handler) GetSectionsWithItems(c *gin.Context) {
 		if err != nil {
 			h.logger.Errorw("failed to get section items", "error", err, "stage", "GetSectionsWithItems.GetSectionItemsBySectionID")
 		}
-		if items == nil {
-			items = &[]sectionItemsEntity.SectionItem{}
+
+		var itemDTOs []dto.SectionItemResp
+		if items != nil {
+			for _, it := range *items {
+				itemDTOs = append(itemDTOs, dto.SectionItemResp{
+					SectionID: it.SectionID,
+					IsTest:    it.IsTest,
+					Title:     it.Title,
+					ItemID:    it.ItemID,
+				})
+			}
 		}
 
 		result = append(result, dto.SectionWithItemsResp{
 			ID:    section.ID,
 			Title: section.Title,
-			Items: *items,
+			Items: itemDTOs,
 		})
 	}
 
 	c.JSON(http.StatusOK, result)
 }
 
+// NewSection godoc
+// @Summary Создать секцию
+// @Tags sections
+// @Accept json
+// @Produce json
+// @Param section body dto.NewSectionReq true "New Section"
+// @Success 201 {object} dto.SectionWithItemsResp
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /sections [post]
 func (h *Handler) NewSection(c *gin.Context) {
 	var req dto.NewSectionReq
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -205,6 +248,14 @@ func (h *Handler) NewSection(c *gin.Context) {
 
 // ------------------- SECTION ITEMS -------------------
 
+// GetSectionItems godoc
+// @Summary Айтемы секции
+// @Tags section_items
+// @Param id path int true "Section ID"
+// @Success 200 {array} dto.SectionItemResp
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /sections/{id}/items [get]
 func (h *Handler) GetSectionItems(c *gin.Context) {
 	sectionIDStr := c.Param("id")
 	sectionID, err := strconv.ParseInt(sectionIDStr, 10, 64)
@@ -222,6 +273,17 @@ func (h *Handler) GetSectionItems(c *gin.Context) {
 	c.JSON(http.StatusOK, items)
 }
 
+// NewSectionItem godoc
+// @Summary Создать айтем в секции
+// @Tags section_items
+// @Accept json
+// @Produce json
+// @Param id path int true "Section ID"
+// @Param item body dto.NewSectionItemReq true "New Item"
+// @Success 201 {object} dto.SectionItemResp
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /sections/{id}/items [post]
 func (h *Handler) NewSectionItem(c *gin.Context) {
 	sectionIDStr := c.Param("id")
 	sectionID, err := strconv.ParseInt(sectionIDStr, 10, 64)
@@ -249,6 +311,15 @@ func (h *Handler) NewSectionItem(c *gin.Context) {
 
 // ------------------- THEORY -------------------
 
+// GetTheory godoc
+// @Summary Получить теорию
+// @Tags theory
+// @Param id path int true "Theory ID"
+// @Success 200 {object} dto.TheoryResp
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /theory/{id} [get]
 func (h *Handler) GetTheory(c *gin.Context) {
 	idStr := c.Param("id")
 	theoryID, err := strconv.ParseInt(idStr, 10, 64)
@@ -271,6 +342,16 @@ func (h *Handler) GetTheory(c *gin.Context) {
 	c.JSON(http.StatusOK, theory)
 }
 
+// NewTheory godoc
+// @Summary Создать теорию
+// @Tags theory
+// @Accept json
+// @Produce json
+// @Param theory body dto.NewTheoryReq true "New Theory"
+// @Success 201 {object} dto.TheoryResp
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /theory [post]
 func (h *Handler) NewTheory(c *gin.Context) {
 	var req dto.NewTheoryReq
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -289,6 +370,15 @@ func (h *Handler) NewTheory(c *gin.Context) {
 
 // -------------------- TASKS -------------------
 
+// PostXP godoc
+// @Summary Добавить XP питомцу
+// @Tags pet
+// @Accept json
+// @Param xp body dto.SendXPReq true "XP request"
+// @Success 200
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /pet/xp [post]
 func (h *Handler) PostXP(c *gin.Context) {
 	var req dto.SendXPReq
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -305,6 +395,14 @@ func (h *Handler) PostXP(c *gin.Context) {
 	c.Status(http.StatusOK)
 }
 
+// GetMyPrizes godoc
+// @Summary Получить призы пользователя
+// @Tags prizes
+// @Param id path int true "User ID"
+// @Success 200 {object} dto.GetPrizesResp
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /prizes/{id}/my [get]
 func (h *Handler) GetMyPrizes(c *gin.Context) {
 	userIDStr := c.Param("id")
 	userID, err := strconv.Atoi(userIDStr)
@@ -326,6 +424,14 @@ func (h *Handler) GetMyPrizes(c *gin.Context) {
 	c.JSON(http.StatusOK, resp)
 }
 
+// GetAvailablePrizes godoc
+// @Summary Доступные призы
+// @Tags prizes
+// @Param id path int true "User ID"
+// @Success 200 {object} dto.GetPrizesResp
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /prizes/{id}/available [post]
 func (h *Handler) GetAvailablePrizes(c *gin.Context) {
 	userIDStr := c.Param("id")
 	userID, err := strconv.Atoi(userIDStr)
@@ -347,6 +453,16 @@ func (h *Handler) GetAvailablePrizes(c *gin.Context) {
 	c.JSON(http.StatusOK, resp)
 }
 
+// GetQuiz godoc
+// @Summary Получить квиз
+// @Description Возвращает квиз по ID
+// @Tags quiz
+// @Param id path int true "Quiz ID"
+// @Success 200 {object} dto.QuizResp
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /quiz/{id} [get]
 func (h *Handler) GetQuiz(c *gin.Context) {
 	quizIDStr := c.Param("id")
 	quizID, err := strconv.ParseInt(quizIDStr, 10, 64)
@@ -372,6 +488,12 @@ func (h *Handler) GetQuiz(c *gin.Context) {
 	c.JSON(http.StatusOK, quiz)
 }
 
+// GetDailyTasks godoc
+// @Summary Ежедневные задания
+// @Tags tasks
+// @Success 200 {array} dto.TaskResp
+// @Failure 500 {object} map[string]string
+// @Router /tasks/daily [get]
 func (h *Handler) GetDailyTasks(c *gin.Context) {
 	tasks, err := h.taskSvc.GetTasks(c.Request.Context())
 	if err != nil {
